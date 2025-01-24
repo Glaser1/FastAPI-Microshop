@@ -2,7 +2,7 @@ from users.schemas import UserSchema
 from auth import utils as auth_utils
 
 from fastapi import APIRouter, Depends, Form, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.security import OAuth2PasswordBearer
 from pydantic import BaseModel
 from jwt.exceptions import InvalidTokenError
 
@@ -12,7 +12,7 @@ class TokenInfo(BaseModel):
     token_type: str
 
 
-http_bearer = HTTPBearer()
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/demo_auth/jwt/login/")
 
 
 router = APIRouter(prefix="/jwt", tags=["JWT"])
@@ -72,14 +72,13 @@ def auth_user_issue_jwt(user: UserSchema = Depends(validate_auth_user)) -> Token
     )
 
 
-def get_jwt_token_payload(credentials: HTTPAuthorizationCredentials = Depends(http_bearer)) -> dict:
-    token = credentials.credentials
+def get_jwt_token_payload(token: str = Depends(oauth2_scheme)) -> dict:
     try:
         payload = auth_utils.decode_jwt(token=token)
     except InvalidTokenError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"invalid token error: {exc}",
+            detail="invalid token error",
         )
     return payload
 

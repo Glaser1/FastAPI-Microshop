@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, APIRouter
 
 from items_views import router as items_router
 from users.views import router as users_router
@@ -14,12 +14,15 @@ async def lifespan(app: FastAPI):
     yield
 
 
+root_router = APIRouter(prefix="/api/v1")
 demo_auth_router.include_router(demo_jwt_auth_router)
 app = FastAPI(lifespan=lifespan)
-app.include_router(items_router)
-app.include_router(users_router)
-app.include_router(products_router)
-app.include_router(demo_auth_router)
+
+root_router.include_router(items_router)
+root_router.include_router(users_router)
+root_router.include_router(products_router)
+root_router.include_router(demo_auth_router)
+app.include_router(root_router)
 
 
 @app.get("/")
