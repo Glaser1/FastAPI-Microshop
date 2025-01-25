@@ -1,3 +1,4 @@
+import uuid
 from datetime import timedelta, datetime
 
 import jwt
@@ -12,7 +13,7 @@ def encode_jwt(
     algorithm: str = settings.auth_jwt.algorithm,
     expire_minutes: int = settings.auth_jwt.access_token_expire_minutes,
     expire_timedelta: timedelta | None = None,
-):
+) -> str:
     now = datetime.utcnow()
     if expire_timedelta:
         expire = expire_timedelta + now
@@ -21,8 +22,9 @@ def encode_jwt(
     payload.update(
         exp=expire,
         iat=now,
+        jti=str(uuid.uuid4()),
     )
-    encoded = jwt.encode(payload, key, algorithm=algorithm)
+    encoded: str = jwt.encode(payload, key, algorithm=algorithm)
     return encoded
 
 
